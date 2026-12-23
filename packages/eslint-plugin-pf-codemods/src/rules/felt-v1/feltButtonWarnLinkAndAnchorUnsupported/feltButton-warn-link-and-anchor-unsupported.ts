@@ -1,11 +1,11 @@
 import { Rule } from "eslint";
 import { JSXElement } from "estree-jsx";
-import { getFromPackage, getAttribute, getAttributeValue } from "../../helpers";
+import { getFromPackage, getAttribute } from "../../helpers";
 
 const message =
-  'FeltButton is an action button and does not support link/anchor behavior (variant="link", component, or href). Use a Felt link or CTA component instead.';
+  'FeltButton is an action button and does not support link/anchor behavior (component or href). Use a Felt link or CTA component instead.';
 
-// https://github.com/patternfly/patternfly-react/pull/00000
+// https://github.com/patternfly/patternfly-react/pull/12743
 module.exports = {
   meta: {},
   create: function (context: Rule.RuleContext) {
@@ -28,18 +28,10 @@ module.exports = {
           return;
         }
 
-        const variantProp = getAttribute(opening, "variant");
-        const variantIsLink =
-          !!variantProp &&
-          (() => {
-            const resolved = getAttributeValue(context, variantProp.value);
-            return resolved.type === "string" && resolved.value === "link";
-          })();
-
         const hasComponent = !!getAttribute(opening, "component");
         const hasHref = !!getAttribute(opening, "href");
 
-        if (variantIsLink || hasComponent || hasHref) {
+        if (hasComponent || hasHref) {
           context.report({ node, message });
         }
       },

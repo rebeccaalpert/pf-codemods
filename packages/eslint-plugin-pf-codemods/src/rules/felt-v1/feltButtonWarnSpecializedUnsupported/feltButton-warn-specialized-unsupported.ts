@@ -9,17 +9,15 @@ const specializedProps = [
   "isHamburger",
   "hamburgerVariant",
   "countOptions",
-  "isCircle",
   "isDocked",
-  "isClicked",
   "isExpanded",
   "state",
 ];
-const specializedVariants = ["stateful", "control"];
+const specializedVariants = ["stateful"];
 const message =
-  "This Button feature (favorite, settings, hamburger, stateful, control, count, circle, docked, clicked, or expanded) is not supported on FeltButton. Migrate it manually.";
+  "This Button feature (favorite, settings, hamburger, stateful, count, docked, or expanded) is not supported on FeltButton. Migrate it manually.";
 
-// https://github.com/patternfly/patternfly-react/pull/00000
+// https://github.com/patternfly/patternfly-react/pull/12743
 module.exports = {
   meta: {},
   create: function (context: Rule.RuleContext) {

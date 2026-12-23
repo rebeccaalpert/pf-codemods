@@ -11,7 +11,7 @@ const loadingProps = [
 const message =
   "FeltButton does not support a loading state yet (isLoading and spinnerAria* props). Handle loading externally or wait for Felt loading support.";
 
-// https://github.com/patternfly/patternfly-react/pull/00000
+// https://github.com/patternfly/patternfly-react/pull/12743
 module.exports = {
   meta: {},
   create: function (context: Rule.RuleContext) {

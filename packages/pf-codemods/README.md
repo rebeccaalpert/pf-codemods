@@ -3215,39 +3215,9 @@ export const WizardStepUpdatedBodyTypingInput = () => (
 
 Migration codemods for `@rh-felt/react-core`. Run them with `npx @patternfly/pf-codemods --felt-v1 ./path-to-src`.
 
-### feltButton-remove-hasNoPadding
+### feltButton-remove-isCircle
 
-hasNoPadding is not supported on FeltButton and has been removed.
-
-#### Examples
-
-In:
-
-```jsx
-import { FeltButton } from "@rh-felt/react-core";
-
-export const FeltButtonRemoveHasNoPaddingInput = () => (
-  <FeltButton variant="plain" hasNoPadding>
-    Edit
-  </FeltButton>
-);
-```
-
-Out:
-
-```jsx
-import { FeltButton } from "@rh-felt/react-core";
-
-export const FeltButtonRemoveHasNoPaddingInput = () => (
-  <FeltButton variant="plain">
-    Edit
-  </FeltButton>
-);
-```
-
-### feltButton-replace-danger-warning-variant-with-status
-
-The "danger" and "warning" variants (and the isDanger prop) are now expressed via the status prop (FeltButtonStatus) on FeltButton.
+The isCircle prop is no longer needed on FeltButton. Icon-only buttons are rendered round automatically, so the prop has been removed.
 
 #### Examples
 
@@ -3255,19 +3225,21 @@ In:
 
 ```jsx
 import { FeltButton } from "@rh-felt/react-core";
+import PlusIcon from "@patternfly/react-icons/dist/esm/icons/plus-icon";
 
-export const FeltButtonReplaceDangerWarningVariantWithStatusInput = () => (
-  <FeltButton variant="danger">Delete</FeltButton>
+export const FeltButtonRemoveIsCircleInput = () => (
+  <FeltButton isCircle icon={<PlusIcon />} aria-label="Add" />
 );
 ```
 
 Out:
 
 ```jsx
-import { FeltButton, FeltButtonStatus } from "@rh-felt/react-core";
+import { FeltButton } from "@rh-felt/react-core";
+import PlusIcon from "@patternfly/react-icons/dist/esm/icons/plus-icon";
 
-export const FeltButtonReplaceDangerWarningVariantWithStatusInput = () => (
-  <FeltButton status={FeltButtonStatus.danger}>Delete</FeltButton>
+export const FeltButtonRemoveIsCircleInput = () => (
+  <FeltButton icon={<PlusIcon />} aria-label="Add" />
 );
 ```
 
@@ -3323,6 +3295,36 @@ export const FeltButtonReplaceIsBlockWithDisplayInput = () => (
 );
 ```
 
+### feltButton-replace-isDanger-with-status
+
+The isDanger prop is now expressed via the status prop (FeltButtonStatus) on FeltButton. The "danger" and "warning" variants are no longer valid.
+
+#### Examples
+
+In:
+
+```jsx
+import { FeltButton } from "@rh-felt/react-core";
+
+export const FeltButtonReplaceIsDangerWithStatusInput = () => (
+  <FeltButton variant="secondary" isDanger>
+    Delete
+  </FeltButton>
+);
+```
+
+Out:
+
+```jsx
+import { FeltButton, FeltButtonStatus } from "@rh-felt/react-core";
+
+export const FeltButtonReplaceIsDangerWithStatusInput = () => (
+  <FeltButton variant="secondary" status={FeltButtonStatus.danger}>
+    Delete
+  </FeltButton>
+);
+```
+
 ### feltButton-replace-isInline-with-display
 
 isInline prop is no longer supported on FeltButton. Use display={FeltButtonDisplay.inline} instead.
@@ -3349,19 +3351,73 @@ export const FeltButtonReplaceIsInlineWithDisplayInput = () => (
 );
 ```
 
+### feltButton-replace-plain-link-variant
+
+The "plain" variant is now "ghost" on FeltButton, and the "link" variant is now expressed with display={FeltButtonDisplay.inline}. 
+
+#### Examples
+
+In:
+
+```jsx
+import { FeltButton } from "@rh-felt/react-core";
+
+export const FeltButtonReplacePlainLinkVariantInput = () => (
+  <>
+    <FeltButton variant="plain" aria-label="Close" />
+    <FeltButton variant="link">Learn more</FeltButton>
+  </>
+);
+```
+
+Out:
+
+```jsx
+import { FeltButton, FeltButtonVariant, FeltButtonDisplay } from "@rh-felt/react-core";
+
+export const FeltButtonReplacePlainLinkVariantInput = () => (
+  <>
+    <FeltButton variant={FeltButtonVariant.ghost} aria-label="Close" />
+    <FeltButton display={FeltButtonDisplay.inline}>Learn more</FeltButton>
+  </>
+);
+```
+
+### feltButton-replace-size
+
+The "sm" and "lg" size values are now "small" and "large" on FeltButton. Use FeltButtonSize.small and FeltButtonSize.large.
+
+#### Examples
+
+In:
+
+```jsx
+import { FeltButton } from "@rh-felt/react-core";
+
+export const FeltButtonReplaceSizeInput = () => (
+  <FeltButton size="lg">Get started</FeltButton>
+);
+```
+
+Out:
+
+```jsx
+import { FeltButton, FeltButtonSize } from "@rh-felt/react-core";
+
+export const FeltButtonReplaceSizeInput = () => (
+  <FeltButton size={FeltButtonSize.large}>Get started</FeltButton>
+);
+```
+
 ### feltButton-warn-link-and-anchor-unsupported
 
-FeltButton is an action button and does not support link/anchor behavior (`variant="link"`, `component`, or `href`). Felt separates action from navigation, so use a Felt link or CTA component instead.
+FeltButton is an action button and does not support link/anchor behavior (`component` or `href`). Felt separates action from navigation, so use a Felt link or CTA component instead. A `variant="link"` button without `component`/`href` is rewritten automatically by `feltButton-replace-plain-link-variant`.
 
 ### feltButton-warn-loading-unsupported
 
 FeltButton does not support a loading state yet (`isLoading` and the `spinnerAria*` props). Handle loading externally or wait for Felt loading support.
 
-### feltButton-warn-size-lg-unsupported
-
-size="lg" is not supported on FeltButton. Large call-to-action styling should use the Felt CTA pattern.
-
 ### feltButton-warn-specialized-unsupported
 
-Several specialized PatternFly Button features have no FeltButton equivalent: `isFavorite`/`isFavorited`, `isSettings`, `isHamburger`/`hamburgerVariant`, `variant="stateful"`/`state`, `variant="control"`, `countOptions`, `isCircle`, `isDocked`, `isClicked`, and `isExpanded`. Each usage needs a manual decision.
+Several specialized PatternFly Button features have no FeltButton equivalent: `isFavorite`/`isFavorited`, `isSettings`, `isHamburger`/`hamburgerVariant`, `variant="stateful"`/`state`, `countOptions`, `isDocked`, and `isExpanded`. Each usage needs a manual decision.
 

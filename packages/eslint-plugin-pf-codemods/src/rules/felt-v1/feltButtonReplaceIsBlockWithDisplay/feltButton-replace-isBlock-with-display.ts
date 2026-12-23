@@ -11,7 +11,7 @@ import { ImportSpecifierWithParent } from "../../helpers/interfaces";
 const message =
   "isBlock prop for FeltButton has been deprecated. Use display={FeltButtonDisplay.block} instead.";
 
-// https://github.com/patternfly/patternfly-react/pull/00000
+// https://github.com/patternfly/patternfly-react/pull/12743
 module.exports = {
   meta: { fixable: "code" },
   create: function (context: Rule.RuleContext) {

@@ -1,15 +1,15 @@
 import { renameProps } from "../../helpers";
 
-// https://github.com/patternfly/patternfly-react/pull/00000
+// https://github.com/patternfly/patternfly-react/pull/12743
 module.exports = {
   meta: { fixable: "code" },
   create: renameProps(
     {
       FeltButton: {
-        hasNoPadding: {
+        isCircle: {
           newName: "",
           message:
-            "hasNoPadding is not supported on FeltButton and has been removed.",
+            "isCircle is no longer needed on FeltButton. Icon-only buttons are rendered round automatically.",
         },
       },
     },

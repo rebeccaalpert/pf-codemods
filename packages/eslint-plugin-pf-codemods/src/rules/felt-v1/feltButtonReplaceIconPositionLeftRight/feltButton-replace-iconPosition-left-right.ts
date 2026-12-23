@@ -10,7 +10,7 @@ import {
 const valueMap: Record<string, string> = { left: "start", right: "end" };
 const message = `iconPosition values "left" and "right" are not supported on FeltButton. Use "start" and "end".`;
 
-// https://github.com/patternfly/patternfly-react/pull/00000
+// https://github.com/patternfly/patternfly-react/pull/12743
 module.exports = {
   meta: { fixable: "code" },
   create: function (context: Rule.RuleContext) {
