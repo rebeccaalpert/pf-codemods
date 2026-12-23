@@ -3,21 +3,17 @@ import * as rule from "./button-replace-isBlock-with-display";
 
 ruleTester.run("button-replace-isBlock-with-display", rule, {
   valid: [
-    // Not imported from @rh-felt/react-core.
     {
       code: `import { Button } from '@rh-felt/react-styles'; <Button isBlock />`,
     },
-    // No import at all.
     {
       code: `<Button isBlock />`,
     },
-    // No isBlock prop.
     {
       code: `import { Button } from '@rh-felt/react-core'; <Button>Save</Button>`,
     },
   ],
   invalid: [
-    // Bare isBlock, enum not yet imported → replace + add the ButtonDisplay import.
     {
       code: `import { Button } from '@rh-felt/react-core'; <Button isBlock>Save</Button>`,
       output: `import { Button, ButtonDisplay } from '@rh-felt/react-core'; <Button display={ButtonDisplay.block}>Save</Button>`,
@@ -28,7 +24,6 @@ ruleTester.run("button-replace-isBlock-with-display", rule, {
         },
       ],
     },
-    // Enum already imported → replace only.
     {
       code: `import { Button, ButtonDisplay } from '@rh-felt/react-core'; <Button isBlock />`,
       output: `import { Button, ButtonDisplay } from '@rh-felt/react-core'; <Button display={ButtonDisplay.block} />`,
@@ -38,7 +33,6 @@ ruleTester.run("button-replace-isBlock-with-display", rule, {
         },
       ],
     },
-    // isBlock={false} → remove the prop, no display, no import.
     {
       code: `import { Button } from '@rh-felt/react-core'; <Button isBlock={false}>Save</Button>`,
       output: `import { Button } from '@rh-felt/react-core'; <Button>Save</Button>`,
@@ -48,7 +42,6 @@ ruleTester.run("button-replace-isBlock-with-display", rule, {
         },
       ],
     },
-    // display already present → drop isBlock (author's display wins).
     {
       code: `import { Button, ButtonDisplay } from '@rh-felt/react-core'; <Button isBlock display={ButtonDisplay.inline}>Save</Button>`,
       output: `import { Button, ButtonDisplay } from '@rh-felt/react-core'; <Button display={ButtonDisplay.inline}>Save</Button>`,
@@ -58,7 +51,6 @@ ruleTester.run("button-replace-isBlock-with-display", rule, {
         },
       ],
     },
-    // Non-static value → report only, no fix.
     {
       code: `import { Button } from '@rh-felt/react-core'; <Button isBlock={props.block} />`,
       output: null,
