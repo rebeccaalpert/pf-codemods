@@ -14,6 +14,8 @@ export * from "./getImportedName";
 export * from "./getImportPath";
 export * from "./getLocalComponentName";
 export * from "./getNodeForAttributeFixer";
+export * from "./ensureEnumImports";
+export * from "./isIconOnlyButton";
 export * from "./getNodeName";
 export * from "./getObjectProperty";
 export * from "./getSpecifierFromImports";

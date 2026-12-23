@@ -1,12 +1,11 @@
 import { Rule } from "eslint";
-import { JSXElement } from "estree-jsx";
+import { JSXElement, MemberExpression } from "estree-jsx";
 import {
   getFromPackage,
   getAttribute,
   getAttributeValue,
-  ensureImports,
+  ensureEnumImports,
 } from "../../helpers";
-import { ImportSpecifierWithParent } from "../../helpers/interfaces";
 
 const sizeMap: Record<string, string> = { sm: "small", lg: "large" };
 const message =
@@ -26,9 +25,28 @@ module.exports = {
       return {};
     }
 
+    // When the enum is imported under an alias, emit the alias' local name.
+    const sizeImport = imports.find(
+      (specifier) => specifier.imported.name === "ButtonSize"
+    );
+    const buttonSizeName = sizeImport?.local.name ?? "ButtonSize";
+
     let needsSizeEnum = false;
+    let sizeEnumReferenced = false;
 
     return {
+      MemberExpression(node: MemberExpression) {
+        // A fix from another rule applied in an earlier --fix pass may have
+        // introduced a reference while this rule's import fix was deferred
+        // (insertions at the same import conflict per pass), so fall back to
+        // scanning the AST for enum references as well.
+        if (
+          node.object.type === "Identifier" &&
+          node.object.name === buttonSizeName
+        ) {
+          sizeEnumReferenced = true;
+        }
+      },
       JSXElement(node: JSXElement) {
         const opening = node.openingElement;
         if (
@@ -56,29 +74,18 @@ module.exports = {
           fix(fixer) {
             return fixer.replaceText(
               sizeProp,
-              `size={ButtonSize.${newSize}}`
+              `size={${buttonSizeName}.${newSize}}`
             );
           },
         });
       },
       "Program:exit"() {
-        // A fix from another rule applied in an earlier --fix pass may have
-        // introduced a `ButtonSize.` reference while this import fix was
-        // deferred (insertions at the same import conflict per pass), so
-        // fall back to scanning the source text as well.
-        const enumReferenced = context.sourceCode
-          .getText()
-          .includes("ButtonSize.");
-        if (!needsSizeEnum && !enumReferenced) {
+        if (!needsSizeEnum && !sizeEnumReferenced) {
           return;
         }
-        const importDeclaration = (buttonImport as ImportSpecifierWithParent)
-          .parent;
-        if (importDeclaration) {
-          ensureImports(context, importDeclaration, packageName, [
-            "ButtonSize",
-          ]);
-        }
+        ensureEnumImports(context, buttonImport, packageName, [
+          "ButtonSize",
+        ]);
       },
     };
   },

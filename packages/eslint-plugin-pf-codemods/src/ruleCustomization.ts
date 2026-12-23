@@ -67,13 +67,21 @@ export const warningRules = [
   "button-replace-iconPosition-left-right",
   "button-replace-size",
   "button-replace-plain-link-variant",
+  "button-warn-icon-only-needs-accessible-name",
+  "button-warn-isCircle-with-content",
   "button-warn-link-and-anchor-unsupported",
   "button-warn-specialized-unsupported",
   "button-warn-loading-unsupported",
+  "replace-react-core-with-felt",
 ];
 
 // rules that will run before other rules (move to deprecated?)
 export const setupRules = [
+  // felt-v1: swaps @patternfly/react-core imports to @rh-felt/react-core so
+  // the remaining felt-v1 rules can migrate the components in the same run.
+  // It only runs for felt-v1 codemods: the CLI removes felt-v1 rules from the
+  // recommended config when any other version is selected.
+  "replace-react-core-with-felt",
   "applicationLauncher-deprecated",
   "chip-deprecated",
   "contextSelector-update-deprecatedPath",

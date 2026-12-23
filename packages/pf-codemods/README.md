@@ -3435,6 +3435,14 @@ export const ButtonReplaceSizeInput = () => (
 );
 ```
 
+### button-warn-icon-only-needs-accessible-name
+
+Icon-only Buttons (a Button with an `icon` prop and no children, or a single icon element as its only child) are rendered round in Felt. They must also be given an accessible name via `aria-label` or `aria-labelledby`, since the icon provides no text. This rule flags icon-only Buttons that have neither.
+
+### button-warn-isCircle-with-content
+
+Felt renders icon-only Buttons round automatically, so `isCircle` is removed by [button-remove-isCircle](#button-remove-iscircle). A Button that has `isCircle` but also has content beyond an icon (text, or non-icon children) will **not** be rendered round and will change shape once `isCircle` is removed. Each such usage needs a manual review.
+
 ### button-warn-link-and-anchor-unsupported
 
 Button is an action button and does not support link/anchor behavior (`component` or `href`). Felt separates action from navigation, so use a Felt link or CTA component instead. A `variant="link"` button without `component`/`href` is rewritten automatically by `button-replace-plain-link-variant`.
@@ -3446,4 +3454,30 @@ Button does not support a loading state yet (`isLoading` and the `spinnerAria*` 
 ### button-warn-specialized-unsupported
 
 Several specialized PatternFly Button features have no Button equivalent: `isFavorite`/`isFavorited`, `isSettings`, `isHamburger`/`hamburgerVariant`, `variant="stateful"`/`state`, `countOptions`, `isDocked`, and `isExpanded`. Each usage needs a manual decision.
+
+### replace-react-core-with-felt
+
+Felt replaces `@patternfly/react-core`. Update imports to use `"@rh-felt/react-core"` instead. Subpath imports (e.g. `/dist/esm/components/...`) are rewritten to the equivalent Felt subpath. This rule runs before the other Felt codemods, so with `--fix` the imported components can be migrated in the same run.
+
+#### Examples
+
+In:
+
+```jsx
+import { Button } from "@patternfly/react-core";
+
+export const ReplaceReactCoreWithFeltInput = () => (
+  <Button variant="primary">Get started</Button>
+);
+```
+
+Out:
+
+```jsx
+import { Button } from "@rh-felt/react-core";
+
+export const ReplaceReactCoreWithFeltInput = () => (
+  <Button variant="primary">Get started</Button>
+);
+```
 

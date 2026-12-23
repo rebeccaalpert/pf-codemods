@@ -21,5 +21,17 @@ ruleTester.run("button-replace-iconPosition-left-right", rule, {
       output: `import { Button } from '@rh-felt/react-core'; <Button iconPosition="end" />`,
       errors: [{ message }],
     },
+    // an expression container around the literal is fixed as well
+    {
+      code: `import { Button } from '@rh-felt/react-core'; <Button iconPosition={"right"}>Back</Button>`,
+      output: `import { Button } from '@rh-felt/react-core'; <Button iconPosition="end">Back</Button>`,
+      errors: [{ message }],
+    },
+    // a shared variable's declaration is never rewritten; only the attribute is
+    {
+      code: `import { Button } from '@rh-felt/react-core'; const pos = "left"; const el = <><div align={pos} /><Button iconPosition={pos} /></>;`,
+      output: `import { Button } from '@rh-felt/react-core'; const pos = "left"; const el = <><div align={pos} /><Button iconPosition="start" /></>;`,
+      errors: [{ message }],
+    },
   ],
 });

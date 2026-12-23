@@ -3,6 +3,8 @@ import * as rule from "./button-replace-isDanger-with-status";
 
 const message =
   "The isDanger prop is now expressed via status={ButtonStatus.danger} on Button.";
+const conflictMessage =
+  'The isDanger prop maps to status={ButtonStatus.danger}, which conflicts with the "warning" variant (status={ButtonStatus.warning}) on this Button. Migrate this Button manually.';
 
 ruleTester.run("button-replace-isDanger-with-status", rule, {
   valid: [
@@ -14,6 +16,10 @@ ruleTester.run("button-replace-isDanger-with-status", rule, {
     },
     {
       code: `import { Button } from '@rh-felt/react-core'; <Button variant="secondary">X</Button>`,
+    },
+    // a comment mentioning the enum must not trigger the import fallback
+    {
+      code: `import { Button } from '@rh-felt/react-core'; // ButtonStatus.`,
     },
   ],
   invalid: [
@@ -44,6 +50,19 @@ ruleTester.run("button-replace-isDanger-with-status", rule, {
       code: `import { Button } from '@rh-felt/react-core'; <Button isDanger={props.danger} />`,
       output: null,
       errors: [{ message }],
+    },
+    // variant="danger" + isDanger both map to ButtonStatus.danger: the variant
+    // rule writes status, so this rule just removes isDanger
+    {
+      code: `import { Button, ButtonStatus } from '@rh-felt/react-core'; <Button variant="danger" isDanger>Delete</Button>`,
+      output: `import { Button, ButtonStatus } from '@rh-felt/react-core'; <Button variant="danger">Delete</Button>`,
+      errors: [{ message }],
+    },
+    // conflicting status values (danger vs warning) are left for manual migration
+    {
+      code: `import { Button } from '@rh-felt/react-core'; <Button variant="warning" isDanger>Proceed</Button>`,
+      output: null,
+      errors: [{ message: conflictMessage }],
     },
   ],
 });

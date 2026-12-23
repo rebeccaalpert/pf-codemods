@@ -66,7 +66,20 @@ async function printResults(eslint, results, format) {
       return rulesMeta;
     },
   });
-  console.log(output);
+
+  if (output.trim()) {
+    console.log(output);
+  } else if (results.length === 0) {
+    console.log(
+      "No files matching **/*.{js,jsx,ts,tsx} were found under the given path(s)."
+    );
+  } else {
+    console.log(
+      `✔ No issues found (${results.length} ${
+        results.length === 1 ? "file" : "files"
+      } linted)`
+    );
+  }
 
   return true;
 }
@@ -242,7 +255,26 @@ async function runCodemods(path, otherPaths, options) {
 
   const results = [];
   for await (const eslint of eslints) {
-    const result = await eslint.lintFiles(lintPaths);
+    let result;
+    try {
+      result = await eslint.lintFiles(lintPaths);
+    } catch (e) {
+      // eslint throws when a given path matches no files (or only ignored
+      // files); surface a friendly message instead of the raw stack trace.
+      if (e.messageTemplate === "file-not-found") {
+        console.log(
+          `No files matching '${e.messageData?.pattern}' were found.`
+        );
+        return;
+      }
+      if (e.messageTemplate === "all-matched-files-ignored") {
+        console.log(
+          `All files matched by '${e.messageData?.pattern}' were ignored. The codemods lint **/*.{js,jsx,ts,tsx} files.`
+        );
+        return;
+      }
+      throw e;
+    }
     if (options.fix) {
       await ESLint.outputFixes(result);
     }

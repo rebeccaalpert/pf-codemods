@@ -1,15 +1,16 @@
 import { Rule } from "eslint";
-import { JSXElement } from "estree-jsx";
+import { JSXAttribute, JSXElement, MemberExpression } from "estree-jsx";
 import {
   getFromPackage,
   getAttribute,
   getAttributeValue,
-  ensureImports,
+  ensureEnumImports,
 } from "../../helpers";
-import { ImportSpecifierWithParent } from "../../helpers/interfaces";
 
 const message =
   "isInline prop is no longer supported on Button. Use display={ButtonDisplay.inline} instead.";
+const conflictMessage =
+  'isInline maps to display={ButtonDisplay.inline}, which conflicts with the isBlock prop (display={ButtonDisplay.block}) on this Button. Migrate this Button manually.';
 
 // https://github.com/patternfly/patternfly-react/pull/12743
 module.exports = {
@@ -25,9 +26,47 @@ module.exports = {
       return {};
     }
 
+    // When the enum is imported under an alias, emit the alias' local name.
+    const displayImport = imports.find(
+      (specifier) => specifier.imported.name === "ButtonDisplay"
+    );
+    const buttonDisplayName = displayImport?.local.name ?? "ButtonDisplay";
+
     let needsDisplayEnum = false;
+    let displayEnumReferenced = false;
+
+    const resolvesToTrue = (attribute?: JSXAttribute) => {
+      if (!attribute) {
+        return false;
+      }
+      if (attribute.value === null) {
+        return true;
+      }
+      const resolved = getAttributeValue(context, attribute.value);
+      return resolved.type === "Literal" && resolved.value === true;
+    };
+
+    const removeAttribute = (attribute: JSXAttribute) => (
+      fixer: Rule.RuleFixer
+    ) => {
+      const prevToken = context.sourceCode.getTokenBefore(attribute);
+      const start = prevToken ? prevToken.range[1] : attribute.range![0];
+      return fixer.removeRange([start, attribute.range![1]]);
+    };
 
     return {
+      MemberExpression(node: MemberExpression) {
+        // A fix from another rule applied in an earlier --fix pass may have
+        // introduced a reference while this rule's import fix was deferred
+        // (insertions at the same import conflict per pass), so fall back to
+        // scanning the AST for enum references as well.
+        if (
+          node.object.type === "Identifier" &&
+          node.object.name === buttonDisplayName
+        ) {
+          displayEnumReferenced = true;
+        }
+      },
       JSXElement(node: JSXElement) {
         const opening = node.openingElement;
         if (
@@ -42,6 +81,9 @@ module.exports = {
           return;
         }
 
+        // Resolve the boolean value: bare `isInline` is true; `isInline={true|false}`
+        // resolves to the literal; anything non-static (e.g. a member expression)
+        // is left for manual migration (report only, no fix).
         let boolValue: boolean | undefined;
         if (isInlineProp.value === null) {
           boolValue = true;
@@ -53,54 +95,75 @@ module.exports = {
               : undefined;
         }
 
-        const displayAlreadySet = getAttribute(opening, "display");
-        const shouldReplace = boolValue === true && !displayAlreadySet;
-        const shouldRemove =
-          boolValue === false || (boolValue === true && !!displayAlreadySet);
-
-        if (shouldReplace) {
-          needsDisplayEnum = true;
+        if (boolValue === undefined) {
+          // Non-static value — report only.
+          context.report({ node, message });
+          return;
         }
 
+        const displayAlreadySet = getAttribute(opening, "display");
+
+        if (boolValue === false || displayAlreadySet) {
+          // No display value is needed from this prop — remove it.
+          context.report({
+            node,
+            message,
+            fix: removeAttribute(isInlineProp),
+          });
+          return;
+        }
+
+        // button-replace-isBlock-with-display also writes display; if it will
+        // fire on this element the values conflict, so leave both for manual
+        // migration.
+        const isBlockProp = getAttribute(opening, "isBlock");
+        if (resolvesToTrue(isBlockProp)) {
+          context.report({ node, message: conflictMessage });
+          return;
+        }
+
+        // button-replace-plain-link-variant rewrites variant="link" to
+        // display={ButtonDisplay.inline} as well; when it will fire on this
+        // element, let it write display and just remove isInline.
+        const variantProp = getAttribute(opening, "variant");
+        const variantResolved = variantProp
+          ? getAttributeValue(context, variantProp.value)
+          : undefined;
+        const variantIsPlainLink =
+          variantResolved?.type === "string" && variantResolved.value === "link";
+        const plainLinkRuleWillFire =
+          variantIsPlainLink &&
+          !getAttribute(opening, "component") &&
+          !getAttribute(opening, "href");
+
+        if (plainLinkRuleWillFire) {
+          context.report({
+            node,
+            message,
+            fix: removeAttribute(isInlineProp),
+          });
+          return;
+        }
+
+        needsDisplayEnum = true;
         context.report({
           node,
           message,
           fix(fixer) {
-            if (shouldReplace) {
-              return fixer.replaceText(
-                isInlineProp,
-                "display={ButtonDisplay.inline}"
-              );
-            }
-            if (shouldRemove) {
-              const prevToken = context.sourceCode.getTokenBefore(isInlineProp);
-              const start = prevToken
-                ? prevToken.range[1]
-                : isInlineProp.range![0];
-              return fixer.removeRange([start, isInlineProp.range![1]]);
-            }
-            return null;
+            return fixer.replaceText(
+              isInlineProp,
+              `display={${buttonDisplayName}.inline}`
+            );
           },
         });
       },
       "Program:exit"() {
-        // A fix from another rule applied in an earlier --fix pass may have
-        // introduced a `ButtonDisplay.` reference while this import fix was
-        // deferred (insertions at the same import conflict per pass), so
-        // fall back to scanning the source text as well.
-        const enumReferenced = context.sourceCode
-          .getText()
-          .includes("ButtonDisplay.");
-        if (!needsDisplayEnum && !enumReferenced) {
+        if (!needsDisplayEnum && !displayEnumReferenced) {
           return;
         }
-        const importDeclaration = (buttonImport as ImportSpecifierWithParent)
-          .parent;
-        if (importDeclaration) {
-          ensureImports(context, importDeclaration, packageName, [
-            "ButtonDisplay",
-          ]);
-        }
+        ensureEnumImports(context, buttonImport, packageName, [
+          "ButtonDisplay",
+        ]);
       },
     };
   },

@@ -4,7 +4,11 @@ import { getFromPackage, getDefaultImportsFromPackage } from "./index";
 
 /** Returns true if an element is a patternfly/react-icons import, false if it isn't, and undefined
  *  if no element is passed (for type safety) */
-export function isReactIcon(context: Rule.RuleContext, element?: JSXElement) {
+export function isReactIcon(
+  context: Rule.RuleContext,
+  element?: JSXElement,
+  packages: string[] = ["@patternfly/react-icons"]
+) {
   if (!element) {
     return;
   }
@@ -17,13 +21,10 @@ export function isReactIcon(context: Rule.RuleContext, element?: JSXElement) {
   }
   const elementName = openingElementIdentifier.name;
 
-  const pfIconsPackage = "@patternfly/react-icons";
-  const { imports: iconImports } = getFromPackage(context, pfIconsPackage);
-  const iconDefaultImports = getDefaultImportsFromPackage(
-    context,
-    pfIconsPackage
-  );
-  const allIconImports = [...iconImports, ...iconDefaultImports];
+  const allIconImports = packages.flatMap((iconsPackage) => [
+    ...getFromPackage(context, iconsPackage).imports,
+    ...getDefaultImportsFromPackage(context, iconsPackage),
+  ]);
 
   return allIconImports.some(
     (iconImport) => iconImport.local.name === elementName

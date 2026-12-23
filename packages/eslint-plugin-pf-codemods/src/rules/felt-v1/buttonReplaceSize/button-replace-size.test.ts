@@ -10,6 +10,8 @@ ruleTester.run("button-replace-size", rule, {
     { code: `<Button size="sm" />` },
     { code: `import { Button } from '@rh-felt/react-core'; <Button size="default">X</Button>` },
     { code: `import { Button } from '@rh-felt/react-core'; <Button>X</Button>` },
+    // a comment mentioning the enum must not trigger the import fallback
+    { code: `import { Button } from '@rh-felt/react-core'; // ButtonSize.` },
   ],
   invalid: [
     {
@@ -23,6 +25,12 @@ ruleTester.run("button-replace-size", rule, {
     {
       code: `import { Button, ButtonSize } from '@rh-felt/react-core'; <Button size="sm">Go</Button>`,
       output: `import { Button, ButtonSize } from '@rh-felt/react-core'; <Button size={ButtonSize.small}>Go</Button>`,
+      errors: [{ message }],
+    },
+    // an aliased enum import is used as-is instead of the canonical name
+    {
+      code: `import { Button, ButtonSize as BS } from '@rh-felt/react-core'; <Button size="sm">Go</Button>`,
+      output: `import { Button, ButtonSize as BS } from '@rh-felt/react-core'; <Button size={BS.small}>Go</Button>`,
       errors: [{ message }],
     },
   ],

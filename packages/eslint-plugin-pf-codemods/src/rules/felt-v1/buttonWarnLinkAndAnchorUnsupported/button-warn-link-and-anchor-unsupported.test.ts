@@ -10,6 +10,12 @@ ruleTester.run("button-warn-link-and-anchor-unsupported", rule, {
     { code: `<Button href="/docs" />` },
     { code: `import { Button } from '@rh-felt/react-core'; <Button variant="link">X</Button>` },
     { code: `import { Button } from '@rh-felt/react-core'; <Button variant="primary">X</Button>` },
+    // the default button component doesn't indicate anchor behavior
+    { code: `import { Button } from '@rh-felt/react-core'; <Button component="button" onClick={fn}>X</Button>` },
+    { code: `import { Button } from '@rh-felt/react-core'; <Button component="span">X</Button>` },
+    // component={undefined} / {null} fall back to default button rendering
+    { code: `import { Button } from '@rh-felt/react-core'; <Button component={undefined}>X</Button>` },
+    { code: `import { Button } from '@rh-felt/react-core'; <Button component={null}>X</Button>` },
   ],
   invalid: [
     {
@@ -18,6 +24,15 @@ ruleTester.run("button-warn-link-and-anchor-unsupported", rule, {
     },
     {
       code: `import { Button } from '@rh-felt/react-core'; <Button href="/docs">Docs</Button>`,
+      errors: [{ message }],
+    },
+    // a non-button component value may be a link component
+    {
+      code: `import { Button } from '@rh-felt/react-core'; <Button component={Link}>Docs</Button>`,
+      errors: [{ message }],
+    },
+    {
+      code: `import { Button } from '@rh-felt/react-core'; const as = "a"; <Button component={as}>Docs</Button>`,
       errors: [{ message }],
     },
   ],
