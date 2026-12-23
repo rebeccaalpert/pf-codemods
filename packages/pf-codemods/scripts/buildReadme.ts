@@ -73,4 +73,7 @@ async function main() {
   await writeFile(join(process.cwd(), "README.md"), readMeContent);
 }
 
-main();
+main().catch((error) => {
+  console.error(`Failed to build README: ${error.message}`);
+  process.exitCode = 1;
+});

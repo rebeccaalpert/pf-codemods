@@ -32,25 +32,25 @@ ruleTester.run(
   {
     valid: [
       // A different @rh-felt package must not match react-core.
-      { code: `import { FeltButton } from '@rh-felt/react-styles'; <FeltButton />` },
+      { code: `import { Button } from '@rh-felt/react-styles'; <Button />` },
       // A different scope must not match.
       { code: `import { Button } from '@patternfly/react-core'; <Button />` },
       // No relevant import at all.
-      { code: `<FeltButton />` },
+      { code: `<Button />` },
     ],
     invalid: [
       {
-        code: `import { FeltButton } from '@rh-felt/react-core'; <FeltButton />`,
-        errors: [{ message: `resolved:FeltButton` }],
+        code: `import { Button } from '@rh-felt/react-core'; <Button />`,
+        errors: [{ message: `resolved:Button` }],
       },
       {
         // Subpath import — the behavior this fix enables for @rh-felt.
-        code: `import { FeltButton } from '@rh-felt/react-core/dist/esm/components/FeltButton'; <FeltButton />`,
-        errors: [{ message: `resolved:FeltButton` }],
+        code: `import { Button } from '@rh-felt/react-core/dist/esm/components/Button'; <Button />`,
+        errors: [{ message: `resolved:Button` }],
       },
       {
         // Aliased import resolves to the local name.
-        code: `import { FeltButton as FB } from '@rh-felt/react-core'; <FB />`,
+        code: `import { Button as FB } from '@rh-felt/react-core'; <FB />`,
         errors: [{ message: `resolved:FB` }],
       },
     ],
@@ -62,7 +62,7 @@ ruleTester.run(
   makeProbeRule("@patternfly/react-core"),
   {
     valid: [
-      { code: `import { FeltButton } from '@rh-felt/react-core'; <FeltButton />` },
+      { code: `import { Button } from '@rh-felt/react-core'; <Button />` },
       { code: `import { Button } from '@patternfly/react-styles'; <Button />` },
     ],
     invalid: [

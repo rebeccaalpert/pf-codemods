@@ -59,16 +59,17 @@ export const warningRules = [
   "wizardFooter-warn-update-markup",
   "wizardNavItem-warn-update-markup",
   // felt-v1
-  "feltButton-remove-isCircle",
-  "feltButton-replace-isDanger-with-status",
-  "feltButton-replace-isBlock-with-display",
-  "feltButton-replace-isInline-with-display",
-  "feltButton-replace-iconPosition-left-right",
-  "feltButton-replace-size",
-  "feltButton-replace-plain-link-variant",
-  "feltButton-warn-link-and-anchor-unsupported",
-  "feltButton-warn-specialized-unsupported",
-  "feltButton-warn-loading-unsupported",
+  "button-remove-isCircle",
+  "button-replace-danger-warning-variant-with-status",
+  "button-replace-isDanger-with-status",
+  "button-replace-isBlock-with-display",
+  "button-replace-isInline-with-display",
+  "button-replace-iconPosition-left-right",
+  "button-replace-size",
+  "button-replace-plain-link-variant",
+  "button-warn-link-and-anchor-unsupported",
+  "button-warn-specialized-unsupported",
+  "button-warn-loading-unsupported",
 ];
 
 // rules that will run before other rules (move to deprecated?)

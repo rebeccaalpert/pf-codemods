@@ -1,0 +1,47 @@
+import { Rule } from "eslint";
+import { JSXElement } from "estree-jsx";
+import { getFromPackage, getAttribute } from "../../helpers";
+
+const loadingProps = [
+  "isLoading",
+  "spinnerAriaValueText",
+  "spinnerAriaLabel",
+  "spinnerAriaLabelledBy",
+];
+const message =
+  "Button does not support a loading state yet (isLoading and spinnerAria* props). Handle loading externally or wait for Felt loading support.";
+
+// https://github.com/patternfly/patternfly-react/pull/12743
+module.exports = {
+  meta: {},
+  create: function (context: Rule.RuleContext) {
+    const { imports } = getFromPackage(context, "@rh-felt/react-core");
+    const buttonImport = imports.find(
+      (specifier) => specifier.imported.name === "Button"
+    );
+
+    if (!buttonImport) {
+      return {};
+    }
+
+    return {
+      JSXElement(node: JSXElement) {
+        const opening = node.openingElement;
+        if (
+          opening.name.type !== "JSXIdentifier" ||
+          opening.name.name !== buttonImport.local.name
+        ) {
+          return;
+        }
+
+        const hasLoadingProp = loadingProps.some((prop) =>
+          getAttribute(opening, prop)
+        );
+
+        if (hasLoadingProp) {
+          context.report({ node, message });
+        }
+      },
+    };
+  },
+};

@@ -3215,157 +3215,183 @@ export const WizardStepUpdatedBodyTypingInput = () => (
 
 Migration codemods for `@rh-felt/react-core`. Run them with `npx @patternfly/pf-codemods --felt-v1 ./path-to-src`.
 
-### feltButton-remove-isCircle
+### button-remove-isCircle
 
-The isCircle prop is no longer needed on FeltButton. Icon-only buttons are rendered round automatically, so the prop has been removed.
+The isCircle prop is no longer needed on Button. Icon-only buttons are rendered round automatically, so the prop has been removed.
 
 #### Examples
 
 In:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 import PlusIcon from "@patternfly/react-icons/dist/esm/icons/plus-icon";
 
-export const FeltButtonRemoveIsCircleInput = () => (
-  <FeltButton isCircle icon={<PlusIcon />} aria-label="Add" />
+export const ButtonRemoveIsCircleInput = () => (
+  <Button isCircle icon={<PlusIcon />} aria-label="Add" />
 );
 ```
 
 Out:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 import PlusIcon from "@patternfly/react-icons/dist/esm/icons/plus-icon";
 
-export const FeltButtonRemoveIsCircleInput = () => (
-  <FeltButton icon={<PlusIcon />} aria-label="Add" />
+export const ButtonRemoveIsCircleInput = () => (
+  <Button icon={<PlusIcon />} aria-label="Add" />
 );
 ```
 
-### feltButton-replace-iconPosition-left-right
+### button-replace-danger-warning-variant-with-status
 
-iconPosition values "left" and "right" are not supported on FeltButton. Use "start" and "end".
+The "danger" and "warning" variants are no longer valid on Button. Use status={ButtonStatus.danger} or status={ButtonStatus.warning} instead.
 
 #### Examples
 
 In:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceIconPositionLeftRightInput = () => (
-  <FeltButton iconPosition="left">Back</FeltButton>
+export const ButtonReplaceDangerWarningVariantWithStatusInput = () => (
+  <Button variant="danger">Delete</Button>
 );
 ```
 
 Out:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button, ButtonStatus } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceIconPositionLeftRightInput = () => (
-  <FeltButton iconPosition="start">Back</FeltButton>
+export const ButtonReplaceDangerWarningVariantWithStatusInput = () => (
+  <Button status={ButtonStatus.danger}>Delete</Button>
 );
 ```
 
-### feltButton-replace-isBlock-with-display
+### button-replace-iconPosition-left-right
 
-isBlock prop for FeltButton has been deprecated. Use display={FeltButtonDisplay.block} instead.
+iconPosition values "left" and "right" are not supported on Button. Use "start" and "end".
 
 #### Examples
 
 In:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceIsBlockWithDisplayInput = () => (
-  <FeltButton isBlock>Save</FeltButton>
+export const ButtonReplaceIconPositionLeftRightInput = () => (
+  <Button iconPosition="left">Back</Button>
 );
 ```
 
 Out:
 
 ```jsx
-import { FeltButton, FeltButtonDisplay } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceIsBlockWithDisplayInput = () => (
-  <FeltButton display={FeltButtonDisplay.block}>Save</FeltButton>
+export const ButtonReplaceIconPositionLeftRightInput = () => (
+  <Button iconPosition="start">Back</Button>
 );
 ```
 
-### feltButton-replace-isDanger-with-status
+### button-replace-isBlock-with-display
 
-The isDanger prop is now expressed via the status prop (FeltButtonStatus) on FeltButton. The "danger" and "warning" variants are no longer valid.
+isBlock prop for Button has been deprecated. Use display={ButtonDisplay.block} instead.
 
 #### Examples
 
 In:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceIsDangerWithStatusInput = () => (
-  <FeltButton variant="secondary" isDanger>
+export const ButtonReplaceIsBlockWithDisplayInput = () => (
+  <Button isBlock>Save</Button>
+);
+```
+
+Out:
+
+```jsx
+import { Button, ButtonDisplay } from "@rh-felt/react-core";
+
+export const ButtonReplaceIsBlockWithDisplayInput = () => (
+  <Button display={ButtonDisplay.block}>Save</Button>
+);
+```
+
+### button-replace-isDanger-with-status
+
+The isDanger prop is now expressed via the status prop (ButtonStatus) on Button. The "danger" and "warning" variants are no longer valid either; they are rewritten automatically by button-replace-danger-warning-variant-with-status.
+
+#### Examples
+
+In:
+
+```jsx
+import { Button } from "@rh-felt/react-core";
+
+export const ButtonReplaceIsDangerWithStatusInput = () => (
+  <Button variant="secondary" isDanger>
     Delete
-  </FeltButton>
+  </Button>
 );
 ```
 
 Out:
 
 ```jsx
-import { FeltButton, FeltButtonStatus } from "@rh-felt/react-core";
+import { Button, ButtonStatus } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceIsDangerWithStatusInput = () => (
-  <FeltButton variant="secondary" status={FeltButtonStatus.danger}>
+export const ButtonReplaceIsDangerWithStatusInput = () => (
+  <Button variant="secondary" status={ButtonStatus.danger}>
     Delete
-  </FeltButton>
+  </Button>
 );
 ```
 
-### feltButton-replace-isInline-with-display
+### button-replace-isInline-with-display
 
-isInline prop is no longer supported on FeltButton. Use display={FeltButtonDisplay.inline} instead.
+isInline prop is no longer supported on Button. Use display={ButtonDisplay.inline} instead.
 
 #### Examples
 
 In:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceIsInlineWithDisplayInput = () => (
-  <FeltButton isInline>Learn more</FeltButton>
+export const ButtonReplaceIsInlineWithDisplayInput = () => (
+  <Button isInline>Learn more</Button>
 );
 ```
 
 Out:
 
 ```jsx
-import { FeltButton, FeltButtonDisplay } from "@rh-felt/react-core";
+import { Button, ButtonDisplay } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceIsInlineWithDisplayInput = () => (
-  <FeltButton display={FeltButtonDisplay.inline}>Learn more</FeltButton>
+export const ButtonReplaceIsInlineWithDisplayInput = () => (
+  <Button display={ButtonDisplay.inline}>Learn more</Button>
 );
 ```
 
-### feltButton-replace-plain-link-variant
+### button-replace-plain-link-variant
 
-The "plain" variant is now "ghost" on FeltButton, and the "link" variant is now expressed with display={FeltButtonDisplay.inline}. 
+The "plain" variant is now "ghost" on Button, and the "link" variant is now expressed with display={ButtonDisplay.inline}. Link buttons that render an anchor (component or href) are not changed.
 
 #### Examples
 
 In:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 
-export const FeltButtonReplacePlainLinkVariantInput = () => (
+export const ButtonReplacePlainLinkVariantInput = () => (
   <>
-    <FeltButton variant="plain" aria-label="Close" />
-    <FeltButton variant="link">Learn more</FeltButton>
+    <Button variant="plain" aria-label="Close" />
+    <Button variant="link">Learn more</Button>
   </>
 );
 ```
@@ -3373,51 +3399,51 @@ export const FeltButtonReplacePlainLinkVariantInput = () => (
 Out:
 
 ```jsx
-import { FeltButton, FeltButtonVariant, FeltButtonDisplay } from "@rh-felt/react-core";
+import { Button, ButtonVariant, ButtonDisplay } from "@rh-felt/react-core";
 
-export const FeltButtonReplacePlainLinkVariantInput = () => (
+export const ButtonReplacePlainLinkVariantInput = () => (
   <>
-    <FeltButton variant={FeltButtonVariant.ghost} aria-label="Close" />
-    <FeltButton display={FeltButtonDisplay.inline}>Learn more</FeltButton>
+    <Button variant={ButtonVariant.ghost} aria-label="Close" />
+    <Button display={ButtonDisplay.inline}>Learn more</Button>
   </>
 );
 ```
 
-### feltButton-replace-size
+### button-replace-size
 
-The "sm" and "lg" size values are now "small" and "large" on FeltButton. Use FeltButtonSize.small and FeltButtonSize.large.
+The "sm" and "lg" size values are now "small" and "large" on Button. Use ButtonSize.small and ButtonSize.large.
 
 #### Examples
 
 In:
 
 ```jsx
-import { FeltButton } from "@rh-felt/react-core";
+import { Button } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceSizeInput = () => (
-  <FeltButton size="lg">Get started</FeltButton>
+export const ButtonReplaceSizeInput = () => (
+  <Button size="lg">Get started</Button>
 );
 ```
 
 Out:
 
 ```jsx
-import { FeltButton, FeltButtonSize } from "@rh-felt/react-core";
+import { Button, ButtonSize } from "@rh-felt/react-core";
 
-export const FeltButtonReplaceSizeInput = () => (
-  <FeltButton size={FeltButtonSize.large}>Get started</FeltButton>
+export const ButtonReplaceSizeInput = () => (
+  <Button size={ButtonSize.large}>Get started</Button>
 );
 ```
 
-### feltButton-warn-link-and-anchor-unsupported
+### button-warn-link-and-anchor-unsupported
 
-FeltButton is an action button and does not support link/anchor behavior (`component` or `href`). Felt separates action from navigation, so use a Felt link or CTA component instead. A `variant="link"` button without `component`/`href` is rewritten automatically by `feltButton-replace-plain-link-variant`.
+Button is an action button and does not support link/anchor behavior (`component` or `href`). Felt separates action from navigation, so use a Felt link or CTA component instead. A `variant="link"` button without `component`/`href` is rewritten automatically by `button-replace-plain-link-variant`.
 
-### feltButton-warn-loading-unsupported
+### button-warn-loading-unsupported
 
-FeltButton does not support a loading state yet (`isLoading` and the `spinnerAria*` props). Handle loading externally or wait for Felt loading support.
+Button does not support a loading state yet (`isLoading` and the `spinnerAria*` props). Handle loading externally or wait for Felt loading support.
 
-### feltButton-warn-specialized-unsupported
+### button-warn-specialized-unsupported
 
-Several specialized PatternFly Button features have no FeltButton equivalent: `isFavorite`/`isFavorited`, `isSettings`, `isHamburger`/`hamburgerVariant`, `variant="stateful"`/`state`, `countOptions`, `isDocked`, and `isExpanded`. Each usage needs a manual decision.
+Several specialized PatternFly Button features have no Button equivalent: `isFavorite`/`isFavorited`, `isSettings`, `isHamburger`/`hamburgerVariant`, `variant="stateful"`/`state`, `countOptions`, `isDocked`, and `isExpanded`. Each usage needs a manual decision.
 

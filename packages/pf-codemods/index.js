@@ -92,11 +92,12 @@ async function getRulesToRemove(options) {
       {
         type: "list",
         name: "version",
-        message: "What PatternFly version are you updating to?",
+        message: "What version are you updating to?",
         choices: [
           { name: "V5 -> V6", value: "v6" },
           { name: "V4 -> V5", value: "v5" },
           { name: "V3 -> V4", value: "v4" },
+          { name: "PatternFly -> Felt (v1)", value: "felt-v1" },
         ],
       },
     ]);
